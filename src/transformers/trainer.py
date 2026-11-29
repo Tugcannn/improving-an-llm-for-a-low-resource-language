@@ -5576,3 +5576,167 @@ class AlternateTrainer(HfMultiTaskTrainer):
         merged_grad[~shared] = torch.stack([g[~shared]
                                             for g in pc_grad]).sum(dim=0)
         return merged_grad
+
+
+class JointTrainer(HfMultiTaskTrainer):
+    """Joint multitask training: every step optimizes L = L_LM + weight * L_align
+    on the SAME batch in a single forward, with both objectives active.
+
+    Contrast with AlternateTrainer, which flips only_train_* each step and thus
+    optimizes LM-only on one batch and contrastive-only on a different batch.
+    Here both flags are held False (set_training_both_tasks), so the model's
+    forward returns loss = task_loss + contrastive_loss (contrastive already
+    scaled by contrastive_loss_weight = lambda). Uses the standard one-batch
+    HuggingFace training loop inherited from HfMultiTaskTrainer.
+    """
+
+    def __init__(self, *args,
+                 dynamic_lambda: bool = False,
+                 recalibrate_every: int = 25,
+                 lambda_ema: float = 0.5,
+                 lambda_target_ratio: float = 1.0,
+                 lambda_min: float = 1e-3,
+                 lambda_max: float = 1e5,
+                 **kwargs):
+        """Extra keyword args (all optional, defaults keep the plain static-lambda
+        behaviour) control dynamic lambda balancing:
+
+        dynamic_lambda     -- if True, rescale lambda so that lambda*||g_align||
+                              is a fixed fraction of ||g_LM||, re-measured periodically.
+        recalibrate_every  -- measure the gradient-norm ratio every N optimizer
+                              steps (N=25 over a 781-step epoch => ~31 updates).
+        lambda_ema         -- smoothing on the measured ratio; new = ema*old + (1-ema)*measured.
+        lambda_target_ratio -- c in  lambda = c * ||g_LM||/||g_align||, i.e. how strong
+                              alignment should be RELATIVE to the LM objective.
+                              c=1.0 equalises them (~50/50 of the clipped step, which is
+                              roughly what alternate training does, and which costs
+                              generation quality); c<1 keeps the LM dominant. Because it
+                              is expressed as a ratio it is scale-free -- unlike the raw
+                              loss weight, which is meaningless here given the two
+                              gradients differ by ~2-3 orders of magnitude.
+        lambda_min/max     -- clamp, so a near-zero ||g_align|| cannot explode lambda.
+        """
+        super().__init__(*args, **kwargs)
+        self.dynamic_lambda = dynamic_lambda
+        self.recalibrate_every = max(1, int(recalibrate_every))
+        self.lambda_ema = float(lambda_ema)
+        self.lambda_target_ratio = float(lambda_target_ratio)
+        self.lambda_min = float(lambda_min)
+        self.lambda_max = float(lambda_max)
+        self._current_lambda = None       # None until the first calibration
+        self._last_calibrated_step = -1   # guards against re-calibrating on every
+                                          # micro-step within one accumulation window
+        self._causal_lm_ref = None        # resolved lazily on first use, then cached
+
+    def _causal_lm(self, model: nn.Module) -> nn.Module:
+        """Find the vendored *ForCausalLM instance underneath the DDP / PEFT wrappers.
+
+        Attribute *reads* are forwarded through the PEFT wrappers, but attribute
+        *writes* are not -- assigning contrastive_loss_weight on a wrapper would
+        silently create a new attribute there and never reach the module whose
+        forward() actually reads it. Walking named attributes turned out to be
+        brittle (PEFT's __getattr__ forwarding makes `module`/`base_model`/`model`
+        resolve in surprising ways), so search the submodule tree directly for the
+        instance attribute set in Qwen2ForCausalLM.__init__. Resolved once and cached.
+        """
+        cached = getattr(self, "_causal_lm_ref", None)
+        if cached is not None:
+            return cached
+        for m in model.modules():
+            if "contrastive_loss_weight" in vars(m):
+                self._causal_lm_ref = m
+                return m
+        raise AttributeError(
+            "Could not locate the causal-LM module holding `contrastive_loss_weight`; "
+            "dynamic lambda balancing needs it to rescale the alignment loss."
+        )
+
+    def _grad_norm_for(self, model: nn.Module, inputs, task_only: bool) -> float:
+        """Run one measurement forward/backward with only ONE objective active and
+        return the resulting gradient norm over trainable params.
+
+        Reuses the existing alternate-training switch instead of backwarding twice
+        through one graph, so this never relies on retain_graph (which interacts
+        badly with gradient checkpointing) and each graph is freed before the next.
+        """
+        target = model.module if hasattr(model, "module") else model
+        target.set_training_task_only(task_only)
+        model.zero_grad(set_to_none=True)
+        with self.compute_loss_context_manager():
+            loss = self.compute_loss(model, inputs)
+        loss.backward()
+        total_sq = None
+        for p in model.parameters():
+            if p.requires_grad and p.grad is not None:
+                s = p.grad.detach().float().pow(2).sum()
+                total_sq = s if total_sq is None else total_sq + s
+        norm = 0.0 if total_sq is None else float(total_sq.sqrt().item())
+        del loss
+        model.zero_grad(set_to_none=True)
+        return norm
+
+    def _recalibrate_lambda(self, model: nn.Module, inputs) -> None:
+        """Measure ||g_LM|| and ||g_align|| on this batch and update lambda so the
+        two objectives contribute comparable gradient magnitude.
+
+        Gradients already accumulated in the current accumulation window are saved
+        and restored, so the measurement cannot corrupt the real update.
+        """
+        causal_lm = self._causal_lm(model)
+        target = model.module if hasattr(model, "module") else model
+        trainable = [p for p in model.parameters() if p.requires_grad]
+        saved = [None if p.grad is None else p.grad.detach().clone() for p in trainable]
+        prev_weight = causal_lm.contrastive_loss_weight
+        try:
+            # measure the RAW alignment gradient, i.e. with weight 1.0
+            causal_lm.contrastive_loss_weight = 1.0
+            lm_norm = self._grad_norm_for(model, inputs, task_only=True)
+            align_norm = self._grad_norm_for(model, inputs, task_only=False)
+        finally:
+            causal_lm.contrastive_loss_weight = prev_weight
+            for p, s in zip(trainable, saved):
+                p.grad = s
+            target.set_training_both_tasks()
+
+        if align_norm <= 0.0 or lm_norm <= 0.0:
+            logger.warning(
+                f"JointTrainer: skipping lambda recalibration at step {self.state.global_step} "
+                f"(||g_LM||={lm_norm:.3e}, ||g_align||={align_norm:.3e})"
+            )
+            return
+
+        raw_ratio = lm_norm / align_norm
+        measured = self.lambda_target_ratio * raw_ratio
+        if self._current_lambda is None:
+            new_lambda = measured
+        else:
+            new_lambda = self.lambda_ema * self._current_lambda + (1.0 - self.lambda_ema) * measured
+        self._current_lambda = float(min(max(new_lambda, self.lambda_min), self.lambda_max))
+        logger.info(
+            f"JointTrainer: step {self.state.global_step} "
+            f"||g_LM||={lm_norm:.4f} ||g_align||={align_norm:.6f} "
+            f"raw_ratio={raw_ratio:.2f} c={self.lambda_target_ratio} "
+            f"-> lambda={self._current_lambda:.2f}"
+        )
+
+    def training_step(self, model: nn.Module,
+                      inputs: Dict[str, Union[torch.Tensor, Any]]) -> torch.Tensor:
+        # Ensure both LM and contrastive objectives are active on this batch.
+        # Under torchrun the model is DDP-wrapped, so the causal-LM lives at
+        # model.module (attribute access is forwarded through the PEFT wrappers).
+        target = model.module if hasattr(model, "module") else model
+        target.set_training_both_tasks()
+
+        if self.dynamic_lambda:
+            step = self.state.global_step
+            if step % self.recalibrate_every == 0 and step != self._last_calibrated_step:
+                self._last_calibrated_step = step
+                self._recalibrate_lambda(model, self._prepare_inputs(inputs))
+            if self._current_lambda is not None:
+                # The forward reads self.contrastive_loss_weight fresh every call, so
+                # assigning it here scales the alignment loss -- and therefore its
+                # gradient -- for this step. Everything after (single backward,
+                # accumulation, clipping, optimizer) stays on the standard path.
+                self._causal_lm(model).contrastive_loss_weight = self._current_lambda
+
+        return super().training_step(model, inputs)
