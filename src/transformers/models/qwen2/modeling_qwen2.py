@@ -1106,6 +1106,67 @@ class Qwen2Model(Qwen2PreTrainedModel):
         return causal_mask
 
 
+def _margin_ranking_alignment_loss(h_0, h_1, margin: float):
+    """Two-directional hard-negative margin ranking loss over in-batch pairs.
+
+    `S[i, j] = cos(h_0[i], h_1[j])`, so the diagonal holds the true pairs. For each anchor
+    the hardest negative is the best-scoring wrong pair; the anchor contributes
+    `relu(margin - (positive - hardest_negative))`. Both directions are averaged over ALL
+    anchors, not only the violating ones -- a batch whose pairs already clear the margin
+    therefore contributes exactly zero, which is the whole point of the objective: once the
+    representations are separated well enough, alignment stops pushing.
+
+    No temperature is involved; `margin` is in cosine units. The diagonal is masked only
+    while picking negatives, so positive scores are never altered. Gradients flow to both
+    `h_0` and `h_1`.
+
+    Returns (loss, stats) where stats holds detached scalars for logging.
+    """
+    bsz = h_0.shape[0]
+    # float32 for the max/relu arithmetic: the pooled states are bf16, where a 0.10 margin
+    # sits close to the representable gap between neighbouring cosine values.
+    z0 = F.normalize(h_0.float(), p=2, dim=-1)
+    z1 = F.normalize(h_1.float(), p=2, dim=-1)
+
+    if bsz < 2:
+        # No negatives exist, so the objective is undefined rather than zero. Return a
+        # graph-connected zero so `.backward()` still works, and report nothing active.
+        zero = (z0.sum() + z1.sum()) * 0.0
+        return zero, {"align_n_active": 0, "align_active_frac_fwd": 0.0,
+                      "align_active_frac_bwd": 0.0, "align_pos_sim": 0.0,
+                      "align_hard_neg_fwd": 0.0, "align_hard_neg_bwd": 0.0,
+                      "align_gap_fwd": 0.0, "align_gap_bwd": 0.0}
+
+    sim = z0 @ z1.t()                                    # B x B
+    positives = sim.diagonal()                           # untouched by the mask below
+    diag = torch.eye(bsz, dtype=torch.bool, device=sim.device)
+    sim_neg = sim.masked_fill(diag, float("-inf"))       # masked copy: negatives only
+
+    hard_fwd = sim_neg.max(dim=1).values                 # anchor h_0[i] vs every wrong h_1
+    hard_bwd = sim_neg.max(dim=0).values                 # anchor h_1[j] vs every wrong h_0
+    gap_fwd = positives - hard_fwd
+    gap_bwd = positives - hard_bwd
+
+    loss_fwd = torch.relu(margin - gap_fwd).mean()
+    loss_bwd = torch.relu(margin - gap_bwd).mean()
+    loss = 0.5 * (loss_fwd + loss_bwd)
+
+    with torch.no_grad():
+        act_fwd = (gap_fwd < margin)
+        act_bwd = (gap_bwd < margin)
+        stats = {
+            "align_n_active": int((act_fwd | act_bwd).sum().item()),
+            "align_active_frac_fwd": float(act_fwd.float().mean().item()),
+            "align_active_frac_bwd": float(act_bwd.float().mean().item()),
+            "align_pos_sim": float(positives.mean().item()),
+            "align_hard_neg_fwd": float(hard_fwd.mean().item()),
+            "align_hard_neg_bwd": float(hard_bwd.mean().item()),
+            "align_gap_fwd": float(gap_fwd.mean().item()),
+            "align_gap_bwd": float(gap_bwd.mean().item()),
+        }
+    return loss, stats
+
+
 class Qwen2ForCausalLM(Qwen2PreTrainedModel):
     _tied_weights_keys = ["lm_head.weight"]
 
@@ -1124,6 +1185,17 @@ class Qwen2ForCausalLM(Qwen2PreTrainedModel):
         self.contrastive_loss_weight = config.contrastive_loss_weight
         self.unidirectional_contrastive_loss = config.unidirectional_contrastive_loss
         self.contrastive_pooling_type = config.contrastive_pooling_type
+        # getattr defaults keep configs saved before these options existed loadable, and
+        # keep "infonce" the behaviour of every command that does not ask for otherwise.
+        # `or`/None-checks rather than plain getattr defaults: the config whitelist in
+        # configuration_utils sets missing entries to None, which would otherwise become
+        # `float(None)`.
+        self.alignment_loss_type = getattr(config, "alignment_loss_type", None) or "infonce"
+        _margin = getattr(config, "alignment_margin", None)
+        self.alignment_margin = 0.10 if _margin is None else float(_margin)
+        # Published for SaasTrainer; meaningful only on the margin path.
+        self._last_alignment_active = True
+        self._last_alignment_stats = None
 
     def get_input_embeddings(self):
         return self.model.embed_tokens
@@ -1217,6 +1289,9 @@ class Qwen2ForCausalLM(Qwen2PreTrainedModel):
         hidden_states = outputs[0]
 
         contrastive_loss = 0
+        # Cleared every forward: on an LM-only step the block below does not run, and stale
+        # stats from the previous contrastive step must not be logged against this one.
+        self._last_alignment_stats = None
         if not self.model.only_train_language_modeling and not use_cache:  # DL: hack to check if running inferences
             all_hidden_states_parallel = outputs[2]  # for contrastive
             bsz, maxlen_parallel_0, h = all_hidden_states_parallel[0][0].shape
@@ -1247,9 +1322,32 @@ class Qwen2ForCausalLM(Qwen2PreTrainedModel):
                                                          all_hidden_states_parallel_1_pooled.expand(
                                                              (bsz, bsz, h)).transpose(0, 1).detach(),
                                                          dim=-1)  # B x B
-            contrastive_logits /= self.contrastive_loss_temperature  # temperature
-            contrastive_loss = -torch.nn.LogSoftmax(0)(contrastive_logits).diag().mean()  # B --> 1
-            contrastive_loss *= self.contrastive_loss_weight
+            # SAAS: publish the raw [B, B] cosine matrix (pre-temperature, detached) so a
+            # trainer can read in-batch retrieval accuracy without a second forward.
+            # `.clone()` matters: `detach()` would share storage with the in-place
+            # temperature division below and the "raw cosine" would silently become
+            # cosine/temperature.
+            self._last_contrastive_cosine = contrastive_logits.detach().clone()
+
+            if self.alignment_loss_type == "margin":
+                # Two-directional hard-negative margin ranking. No temperature: the margin
+                # is expressed directly in cosine units.
+                contrastive_loss, align_stats = _margin_ranking_alignment_loss(
+                    all_hidden_states_parallel_0_pooled,
+                    all_hidden_states_parallel_1_pooled,
+                    self.alignment_margin,
+                )
+                # Consumed by SaasTrainer to decide whether an alignment optimizer step is
+                # worth taking at all (a window where every pair already clears the margin
+                # has exactly zero gradient).
+                self._last_alignment_active = bool(align_stats["align_n_active"] > 0)
+                self._last_alignment_stats = align_stats
+            else:
+                contrastive_logits = contrastive_logits / self.contrastive_loss_temperature
+                contrastive_loss = -torch.nn.LogSoftmax(0)(contrastive_logits).diag().mean()  # B --> 1
+                self._last_alignment_active = True
+                self._last_alignment_stats = None
+            contrastive_loss = contrastive_loss * self.contrastive_loss_weight
 
         logits = self.lm_head(hidden_states)
         logits = logits.float()
@@ -1277,10 +1375,14 @@ class Qwen2ForCausalLM(Qwen2PreTrainedModel):
 
         if hasattr(self, "report_metrics"):  # checking if the report method is accessible or not is the robust practice
             if self.training:   # log training stats
+                # Margin-path diagnostics ride along as plain detached scalars, so they
+                # reach the logs on the plain alternating flow as well as under SAAS.
+                extra = self._last_alignment_stats if self._last_alignment_stats else {}
                 self.report_metrics(
                     task_loss=task_loss,
                     alignment_loss=contrastive_loss,
                     total_loss=task_loss + contrastive_loss,
+                    **extra,
                 )
             else:   # log eval stats
                 self.report_metrics(

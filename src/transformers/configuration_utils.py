@@ -778,6 +778,10 @@ class PretrainedConfig(PushToHubMixin):
         config_dict["only_train_language_modeling"] = kwargs.pop("only_train_language_modeling", None)
         config_dict["unidirectional_contrastive_loss"] = kwargs.pop("unidirectional_contrastive_loss", None)
         config_dict["contrastive_pooling_type"] = kwargs.pop("contrastive_pooling_type", None)
+        # Alignment objective selection. Defaults here reproduce the original behaviour for
+        # every config that predates these options.
+        config_dict["alignment_loss_type"] = kwargs.pop("alignment_loss_type", "infonce")
+        config_dict["alignment_margin"] = kwargs.pop("alignment_margin", 0.10)
 
         config_dict["inject_Ws"] = kwargs.pop("inject_Ws", False)
         config_dict["alignment_matrices_path"] = kwargs.pop("alignment_matrices_path", None)
