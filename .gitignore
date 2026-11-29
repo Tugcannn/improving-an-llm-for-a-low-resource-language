@@ -1,8 +1,12 @@
-# Large data/model artifacts — kept out of git, tracked separately
-data/
-models/
-results/
-logs/
+# Large data/model artifacts — kept out of git, tracked separately.
+# Anchored to the repository root (leading slash) on purpose: midalign-qwen25/ vendors
+# transformers, which has its own src/transformers/{data,models}/ subpackages, and its
+# results/ holds the small JSON summaries that are meant to be committed. Unanchored
+# patterns would swallow all three.
+/data/
+/models/
+/results/
+/logs/
 
 # Python
 __pycache__/

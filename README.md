@@ -19,7 +19,7 @@ model's existing abilities can be reduced without giving up the alignment gain.
 
 | | |
 |---|---|
-| [`midalign-qwen25/`](midalign-qwen25/) | **Main line.** A fork of [MidAlign](https://github.com/dannigt/mid-align) reproduced on Turkish with Qwen2.5-1.5B-Instruct, plus four extensions developed for this thesis. Start at [`CONTRIBUTIONS.md`](midalign-qwen25/CONTRIBUTIONS.md). |
+| [`midalign-qwen25/`](midalign-qwen25/) | **Main line.** A fork of [MidAlign](https://github.com/dannigt/mid-align) reproduced on Turkish with Qwen2.5-1.5B-Instruct, plus three extensions developed for this thesis. Start at [`CONTRIBUTIONS.md`](midalign-qwen25/CONTRIBUTIONS.md). |
 | [`preliminary-qwen3/`](preliminary-qwen3/) | **Preliminary line.** Continued pretraining and alternating LM/contrastive alignment on Qwen3-1.7B, written from scratch. Also holds the data-preparation and layer-profiling scripts both lines use. |
 | `papers/` | Thesis proposal. |
 
@@ -61,13 +61,28 @@ are contextually calibrated zero-shot accuracy.
 | | FLORES | Tatoeba | PPL ↓ | EXAMS | XNLI |
 |---|---|---|---|---|---|
 | Base (no alignment) | 0.343 | 0.116 | **12.71** | **0.380** | **0.598** |
-| MidAlign (alternating) | 0.992 | 0.912 | 14.89 | 0.362 | 0.438 |
-| SAAS + margin loss | **0.996** | **0.954** | **13.12** | **0.375** | 0.407 |
+| MidAlign — InfoNCE | 0.992 | 0.912 | 14.89 | 0.362 | 0.438 |
+| + SAAS, InfoNCE kept | 0.996 | 0.944 | 13.89 | 0.319 | 0.404 |
+| + SAAS + margin loss | 0.996 | **0.954** | 13.12 | 0.375 | 0.407 |
+| + SAAS + margin + retention KL | 0.996 | 0.948 | **12.87** | 0.347 | 0.415 |
 
 Alignment works: retrieval goes from near-zero to ceiling. It is not free: perplexity and
-zero-shot classification both degrade. The extensions recover much of the perplexity cost
-(14.89 → 13.12) at better retrieval, but no configuration we tried recovers the XNLI loss —
-a dissociation examined in the thesis.
+zero-shot classification both degrade.
+
+The rows are an ablation, which separates the two extensions. Keeping MidAlign's own InfoNCE
+loss and changing *only* the scheduling recovers 1.0 perplexity points (14.89 → 13.89), so
+the gain is not an artefact of the new loss. Swapping in the margin loss recovers a further
+0.77 (→ 13.12) and gives the best retrieval. Adding retention KL reaches 12.87, whose 95%
+bootstrap interval [12.50, 13.27] overlaps the base model's [12.32, 13.12] — by that test the
+generative cost is no longer distinguishable from zero, at ceiling retrieval.
+
+XNLI does not follow. It stays near 0.41 in every configuration, against 0.598 for the base
+model, and the term that fixes perplexity leaves it untouched. Perplexity damage scales with
+the alignment layer's depth and responds to an explicit retention term; the classification
+damage does neither. The thesis treats that dissociation as its central negative result.
+
+FLORES is saturated above 0.99 and no longer separates the configurations; Tatoeba and
+perplexity are the informative columns.
 
 Two methodological findings behind that table: multiple-choice scores must be
 **contextually calibrated**, since the uncalibrated ranking is dominated by a per-letter
@@ -75,7 +90,13 @@ prior present even in the base model, and retrieval must be scored with **ratio-
 margin** rather than raw cosine, since pooled LLM representations are strongly affected by
 hubness.
 
-Full results are committed as JSON under `midalign-qwen25/results/`.
+Results are committed as JSON under `midalign-qwen25/results/`, with two exceptions worth
+stating plainly: the XNLI figures in the first two rows (0.598 and 0.438) were produced
+before the result files were restructured and survive only in the job logs, which are not in
+git. They were also measured on V100 and P100 nodes, where bf16 is emulated; the three SAAS
+rows are H100. For one adapter that was scored on both, calibrated XNLI differed by 0.041
+between the two, so the base-to-aligned gap in this column should be read as approximate.
+Every other number in the table comes from a committed JSON measured on H100.
 
 ---
 
