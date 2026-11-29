@@ -6,7 +6,11 @@
 /data/
 /models/
 /results/
-/logs/
+
+# Job logs, wherever they are written. Left unanchored deliberately: the scripts
+# create logs/ relative to wherever sbatch was run from, and no tracked directory
+# in either line is named "logs".
+logs/
 
 # Python
 __pycache__/
