@@ -190,6 +190,59 @@ class ModelArguments:
         default=False,
         metadata={"help": "Alternate training between main and auxilliary task"},
     )
+    joint_training: bool = field(
+        default=False,
+        metadata={"help": "Joint training: optimize L = L_LM + weight*L_align on the same batch (both objectives active every step)"},
+    )
+    kl_beta: float = field(
+        default=0.0,
+        metadata={"help": "SAAS only: weight of the retention KL added to the LM step, L_LM = L_CE + beta*KL(p_base||p_theta). The teacher is the frozen pre-training model (the LoRA adapter disabled). 0 = off"},
+    )
+    alignment_loss_type: str = field(
+        default="infonce",
+        metadata={"help": "Alignment objective: 'infonce' (default, unchanged) or 'margin' (two-directional hard-negative margin ranking; stops pushing once pairs clear the margin)",
+                  "choices": ["infonce", "margin"]},
+    )
+    alignment_margin: float = field(
+        default=0.10,
+        metadata={"help": "Margin in cosine units for --alignment_loss_type margin. Unused by infonce"},
+    )
+    use_saas: bool = field(
+        default=False,
+        metadata={"help": "Alternating training with per-objective optimizers and an accuracy-driven lr_align (SAAS). Requires --alternate_training and --gradient_accumulation_steps 1. Off: behaviour is identical to MidAlign"},
+    )
+    lr_align_max: float = field(
+        default=-1.0,
+        metadata={"help": "SAAS: lr_align at zero in-batch accuracy (default: --learning_rate)"},
+    )
+    lr_align_min: float = field(
+        default=-1.0,
+        metadata={"help": "SAAS: lr_align floor at perfect in-batch accuracy (default: 0.1 * --learning_rate)"},
+    )
+    saas_margin: float = field(
+        default=0.1,
+        metadata={"help": "SAAS: a pair counts as retrieved only if its cosine beats the best negative by this margin"},
+    )
+    saas_acc_ema: float = field(
+        default=0.9,
+        metadata={"help": "SAAS: EMA decay for the in-batch accuracy that drives lr_align"},
+    )
+    dynamic_lambda: bool = field(
+        default=False,
+        metadata={"help": "Joint training only: periodically rescale the alignment weight so lambda*||g_align|| matches ||g_LM||"},
+    )
+    recalibrate_every: int = field(
+        default=25,
+        metadata={"help": "Optimizer steps between lambda re-measurements (25 over a 781-step epoch ~= 31 updates)"},
+    )
+    lambda_ema: float = field(
+        default=0.5,
+        metadata={"help": "Smoothing on the measured gradient-norm ratio: new = ema*old + (1-ema)*measured"},
+    )
+    lambda_target_ratio: float = field(
+        default=1.0,
+        metadata={"help": "c in lambda = c*||g_LM||/||g_align||: how strong alignment is relative to LM (c=1 equalises, c<1 keeps LM dominant)"},
+    )
     multitask_training: bool = field(
         default=False,
         metadata={"help": "joint MTL"},
@@ -549,6 +602,8 @@ def main():
         "only_train_language_modeling": model_args.only_train_language_modeling,
         "unidirectional_contrastive_loss": model_args.unidirectional_contrastive_loss,
         "contrastive_pooling_type": model_args.contrastive_pooling_type,
+        "alignment_loss_type": model_args.alignment_loss_type,
+        "alignment_margin": model_args.alignment_margin,
         "inject_Ws": model_args.inject_Ws,
         "alignment_matrices_path": model_args.alignment_matrices_path,
         "apply_inverse": model_args.apply_inverse,
@@ -636,11 +691,11 @@ def main():
                 from_tf=bool(".ckpt" in model_args.model_name_or_path),
                 config=config,
                 cache_dir=model_args.cache_dir,
-                device_map="auto",  # added
+                # device_map="auto",  # removed: conflicts with DDP training under torchrun
                 revision=model_args.model_revision,
                 use_auth_token=True if model_args.use_auth_token else None,
                 torch_dtype=torch_dtype,
-                attn_implementation="flash_attention_2",
+                # attn_implementation="flash_attention_2",  # commented out: flash-attn not installed (defaults to sdpa)
             )
             # else:
             #     model = AutoModelForSeq2SeqLM.from_pretrained(
@@ -975,7 +1030,31 @@ def main():
 
     # Initialize our Trainer
     # DL: updated to multitask trainer for logging different losses
-    if model_args.alternate_training:
+    if model_args.alternate_training and model_args.use_saas:
+        # SAAS lives in scripts/saas_trainer.py and subclasses AlternateTrainer; MidAlign's
+        # own trainer is untouched and is what runs whenever --use_saas is absent.
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from saas_trainer import SaasTrainer
+        trainer = SaasTrainer(
+            lr_align_max=None if model_args.lr_align_max < 0 else model_args.lr_align_max,
+            lr_align_min=None if model_args.lr_align_min < 0 else model_args.lr_align_min,
+            saas_margin=model_args.saas_margin,
+            saas_acc_ema=model_args.saas_acc_ema,
+            kl_beta=model_args.kl_beta,
+            model=model,
+            args=training_args,
+            train_dataset=train_dataset if training_args.do_train else None,
+            eval_dataset=eval_dataset if training_args.do_eval else None,
+            tokenizer=tokenizer,
+            data_collator=transformers.DataCollatorForSeq2Seq(tokenizer, pad_to_multiple_of=8, return_tensors="pt",
+                                                              padding=True, label_pad_token_id=IGNORE_INDEX),
+            compute_metrics=compute_metrics if training_args.do_eval and not is_torch_tpu_available() else None,
+            preprocess_logits_for_metrics=preprocess_logits_for_metrics
+            if training_args.do_eval and not is_torch_tpu_available()
+            else None,
+            callbacks=callbacks,
+        )
+    elif model_args.alternate_training:
         from transformers import AlternateTrainer
         trainer = AlternateTrainer(
             model=model,
@@ -992,6 +1071,26 @@ def main():
             if training_args.do_eval and not is_torch_tpu_available()
             else None,
             callbacks=callbacks,     # xxx: 2023-04-12, callbacks for
+        )
+    elif model_args.joint_training:
+        from transformers import JointTrainer
+        trainer = JointTrainer(
+            dynamic_lambda=model_args.dynamic_lambda,
+            recalibrate_every=model_args.recalibrate_every,
+            lambda_ema=model_args.lambda_ema,
+            lambda_target_ratio=model_args.lambda_target_ratio,
+            model=model,
+            args=training_args,
+            train_dataset=train_dataset if training_args.do_train else None,
+            eval_dataset=eval_dataset if training_args.do_eval else None,
+            tokenizer=tokenizer,
+            data_collator=transformers.DataCollatorForSeq2Seq(tokenizer, pad_to_multiple_of=8, return_tensors="pt",
+                                                              padding=True, label_pad_token_id=IGNORE_INDEX),
+            compute_metrics=compute_metrics if training_args.do_eval and not is_torch_tpu_available() else None,
+            preprocess_logits_for_metrics=preprocess_logits_for_metrics
+            if training_args.do_eval and not is_torch_tpu_available()
+            else None,
+            callbacks=callbacks,
         )
     # elif model_args.multitask_training:
     #     from hf_mtask_trainer import HfMultiTaskTrainer
