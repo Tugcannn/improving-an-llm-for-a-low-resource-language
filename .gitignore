@@ -1,0 +1,25 @@
+# Large data/model artifacts — kept out of git, tracked separately
+data/
+models/
+logs/
+
+# results/ is intentionally NOT ignored: small JSON summaries, part of the thesis record
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+
+# Model/checkpoint/data file types (in case any slip outside the folders above)
+*.bin
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+*.parquet
+*.arrow
+
+# OS/editor
+.DS_Store
+*.swp
