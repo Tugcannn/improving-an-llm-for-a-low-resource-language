@@ -75,13 +75,41 @@ so no second checkpoint is loaded. Averaged per token, padding excluded.
 
 ---
 
+## Choosing the alignment layer
+
+The layer is not assumed — it is measured on the **untrained base model**, before any
+training, so that neither the training pairs nor the evaluation sets influence the choice.
+The profiling script lives on the other side of this repository, because it was written
+for the Qwen3 line first and reused unchanged:
+
+```bash
+sbatch preliminary-qwen3/scripts/layer_profile.sh Qwen/Qwen2.5-1.5B-Instruct
+```
+
+For every layer it mean-pools the hidden states over non-padding tokens, L2-normalises,
+and scores the 2,000 pairs of the NLLB **validation** split with LASER ratio-margin
+(k = 4), reporting two quantities: bidirectional retrieval R@1, and the mean margin
+score of the correct pairs.
+
+Selection uses R@1 only. The margin score saturates at 0.999–1.000 across layers 2–21 —
+the pooled representations sit in a narrow cone where even unrelated sentences are highly
+similar, so a correct pair is indistinguishable from its nearest neighbours and the
+criterion cannot separate one layer from another. For Qwen2.5-1.5B-Instruct, R@1 peaks at
+**layer 21** (0.225), against 0.159 at the geometric middle (layer 14) and 0.015 at the
+output layer (28).
+
+Output: `preliminary-qwen3/results/layer_profile/Qwen_Qwen2.5-1.5B-Instruct_layer_profile.{csv,png}`
+
+Layers 14 (what MidAlign would pick) and 28 (output layer) were trained as well, so the
+rule could be tested rather than merely applied.
+
 ## Evaluation
 
 | Script | What it measures |
 |---|---|
 | `scripts/eval_retrieval.py` | Tatoeba and FLORES-200 R@1, both raw cosine and LASER ratio-margin (k=4), both directions |
 | `scripts/eval_generative.py` | Turkish perplexity (held-out Wikipedia, token-weighted, bootstrap CI), EXAMS-TR and XNLI-TR with and without contextual calibration |
-| `scripts/eval_retrieval_matrix.py` | Retrieval at layers other than the one trained on |
+| `scripts/eval_retrieval_matrix.py` | Retrieval of a *trained* model read at layers other than the one it was aligned at — the post-training counterpart to the base-model profile above |
 | `scripts/eval_xnli.py` | XNLI test scoring with per-class recall and confusion matrix |
 | `scripts/finetune_xnli.py` | Second-stage supervised XNLI fine-tuning, used as a capacity probe |
 | `scripts/diag_grad_norms.py` | Per-objective gradient norms, used to calibrate the joint-loss λ |
