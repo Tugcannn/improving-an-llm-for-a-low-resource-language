@@ -1,0 +1,40 @@
+{
+  "name": "qwen25-1.5b-joint-dyn-l21-c0.03",
+  "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "adapter": "/dss/dsshome1/08/ge62fim2/mid-align/models/qwen25-1.5b-joint-dyn-l21-c0.03",
+  "tasks": {
+    "perplexity": {
+      "dataset": "wiki_clean_heldout",
+      "n_articles": 1000,
+      "perplexity": 12.88,
+      "ppl_ci_95": [
+        12.51,
+        13.28
+      ],
+      "ppl_median": 13.72
+    },
+    "exams": {
+      "dataset": "mhardalov/exams crosslingual_tr (flat)",
+      "split": "validation",
+      "n_examples": 392,
+      "accuracy": 0.3418,
+      "pred_distribution": {
+        "C": 64,
+        "A": 178,
+        "D": 59,
+        "B": 62,
+        "E": 29
+      }
+    },
+    "xnli": {
+      "dataset": "xnli_tr",
+      "n_examples": 5010,
+      "accuracy": 0.4497,
+      "pred_distribution": {
+        "A": 2731,
+        "B": 2275,
+        "C": 4
+      }
+    }
+  }
+}

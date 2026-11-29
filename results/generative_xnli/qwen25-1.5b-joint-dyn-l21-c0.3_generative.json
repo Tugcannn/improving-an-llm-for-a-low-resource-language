@@ -1,0 +1,17 @@
+{
+  "name": "qwen25-1.5b-joint-dyn-l21-c0.3",
+  "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "adapter": "/dss/dsshome1/08/ge62fim2/mid-align/models/qwen25-1.5b-joint-dyn-l21-c0.3",
+  "tasks": {
+    "xnli": {
+      "dataset": "xnli_tr",
+      "n_examples": 5010,
+      "accuracy": 0.3627,
+      "pred_distribution": {
+        "A": 4211,
+        "B": 576,
+        "C": 223
+      }
+    }
+  }
+}

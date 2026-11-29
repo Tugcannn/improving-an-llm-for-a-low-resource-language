@@ -1,0 +1,33 @@
+{
+  "name": "base_Qwen2.5-1.5B-Instruct_l14",
+  "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "align_layer": 14,
+  "tasks": {
+    "tatoeba": {
+      "n_pairs": 1000,
+      "cosine": {
+        "R@1_fwd": 0.016,
+        "R@1_bwd": 0.128,
+        "R@1_avg": 0.072
+      },
+      "margin": {
+        "R@1_fwd": 0.054,
+        "R@1_bwd": 0.118,
+        "R@1_avg": 0.086
+      }
+    },
+    "flores": {
+      "n_pairs": 1012,
+      "cosine": {
+        "R@1_fwd": 0.0326,
+        "R@1_bwd": 0.3567,
+        "R@1_avg": 0.1947
+      },
+      "xsim++": {
+        "R@1_fwd": 0.1433,
+        "R@1_bwd": 0.2549,
+        "R@1_avg": 0.1991
+      }
+    }
+  }
+}

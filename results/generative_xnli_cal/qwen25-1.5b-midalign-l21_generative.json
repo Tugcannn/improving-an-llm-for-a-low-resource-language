@@ -1,0 +1,43 @@
+{
+  "name": "qwen25-1.5b-midalign-l21",
+  "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "adapter": "/dss/dsshome1/08/ge62fim2/mid-align/models/qwen25-1.5b-midalign-l21",
+  "tasks": {
+    "exams": {
+      "dataset": "mhardalov/exams crosslingual_tr (flat)",
+      "split": "validation",
+      "n_examples": 392,
+      "accuracy": 0.3036,
+      "pred_distribution": {
+        "C": 49,
+        "A": 303,
+        "D": 13,
+        "B": 24,
+        "E": 3
+      },
+      "accuracy_calibrated": 0.3622,
+      "pred_distribution_calibrated": {
+        "C": 130,
+        "A": 102,
+        "D": 62,
+        "B": 84,
+        "E": 14
+      },
+      "letter_prior_content_free": {
+        "ABCD": {
+          "A": -0.6553,
+          "B": -2.1969,
+          "C": -2.1969,
+          "D": -2.1553
+        },
+        "ABCDE": {
+          "A": -0.6334,
+          "B": -2.4667,
+          "C": -2.5084,
+          "D": -3.5084,
+          "E": -2.1751
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "name": "qwen25-1.5b-joint-dyn-l21-c0.03",
+  "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "align_layer": 21,
+  "tasks": {
+    "tatoeba": {
+      "n_pairs": 1000,
+      "cosine": {
+        "R@1_fwd": 0.061,
+        "R@1_bwd": 0.118,
+        "R@1_avg": 0.0895
+      },
+      "margin": {
+        "R@1_fwd": 0.137,
+        "R@1_bwd": 0.165,
+        "R@1_avg": 0.151
+      }
+    },
+    "flores": {
+      "n_pairs": 1012,
+      "cosine": {
+        "R@1_fwd": 0.1374,
+        "R@1_bwd": 0.084,
+        "R@1_avg": 0.1107
+      },
+      "xsim++": {
+        "R@1_fwd": 0.1551,
+        "R@1_bwd": 0.1759,
+        "R@1_avg": 0.1655
+      }
+    }
+  }
+}

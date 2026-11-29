@@ -1,0 +1,33 @@
+{
+  "name": "qwen25-1.5b-saas-l14-infonce",
+  "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "align_layer": 14,
+  "tasks": {
+    "tatoeba": {
+      "n_pairs": 1000,
+      "cosine": {
+        "R@1_fwd": 0.838,
+        "R@1_bwd": 0.811,
+        "R@1_avg": 0.8245
+      },
+      "margin": {
+        "R@1_fwd": 0.876,
+        "R@1_bwd": 0.881,
+        "R@1_avg": 0.8785
+      }
+    },
+    "flores": {
+      "n_pairs": 1012,
+      "cosine": {
+        "R@1_fwd": 0.9783,
+        "R@1_bwd": 0.9852,
+        "R@1_avg": 0.9817
+      },
+      "xsim++": {
+        "R@1_fwd": 0.9941,
+        "R@1_bwd": 0.997,
+        "R@1_avg": 0.9956
+      }
+    }
+  }
+}
