@@ -25,3 +25,7 @@ __pycache__/
 # OS/editor
 .DS_Store
 *.swp
+
+# Build artifacts
+*.egg-info/
+slurm-*.out
