@@ -9,7 +9,8 @@ items are A-D but some include E. Auto-detects base vs instruct via
 tokenizer.chat_template:
   - instruct -> apply_chat_template + add_generation_prompt
   - base     -> plain "Cevap:" prompt
-Output: {output_dir}/{model_slug}_exams_eval.json
+By default, evaluates only examples shorter than 512 prompt+answer tokens.
+Output filenames include the maximum-length filter to distinguish subset results.
 
 Usage:
     python exams.py --model Qwen/Qwen3-8B-Base
@@ -40,12 +41,17 @@ parser.add_argument("--split",      type=str, default="validation",
                     help="EXAMS crosslingual_tr has only train/validation (no test)")
 parser.add_argument("--n",          type=int, default=None,
                     help="cap example count (debug)")
-parser.add_argument("--max_length", type=int, default=512)
+parser.add_argument("--max_length", type=int, default=512,
+                    help="Initial token budget; expanded to fit retained examples without truncation")
+parser.add_argument("--length_cutoff", type=int, default=512,
+                    help="Evaluate examples strictly shorter than this full prompt+answer token count")
 parser.add_argument("--device",     type=str, default="auto")
 parser.add_argument("--n_show",     type=int, default=5)
 parser.add_argument("--force_base", action="store_true",
                     help="Use plain 'Cevap:' prompt even if tokenizer has a chat_template")
 args = parser.parse_args()
+if args.length_cutoff < 1 or args.max_length < 1:
+    parser.error("Require length_cutoff >= 1 and max_length >= 1")
 
 OUT = Path(args.output_dir)
 OUT.mkdir(parents=True, exist_ok=True)
@@ -158,6 +164,31 @@ def predict(example):
     pred   = max(scores, key=scores.get)
     return pred, scores, prompt, stem, texts, labels
 
+# Filter using the same prompt and answer formatting as scoring.
+# Keep the source dataset intact; select only the requested evaluation subset.
+n_before_length_filter = len(ds)
+retained_indices = []
+retained_lengths = []
+for index, example in enumerate(ds):
+    question = example["question"]
+    choices = question["choices"]
+    prompt = build_prompt(question["stem"], choices["text"], choices["label"])
+    prefix = "" if is_instruct else " "
+    length = max(len(tokenizer(prompt + prefix + label, truncation=False)["input_ids"])
+                 for label in choices["label"])
+    if length < args.length_cutoff:
+        retained_indices.append(index)
+        retained_lengths.append(length)
+ds = ds.select(retained_indices)
+log(f"Length filter (< {args.length_cutoff} tokens): {len(ds)}/{n_before_length_filter} retained")
+if not len(ds):
+    raise ValueError("No examples remain after the maximum-length filter")
+args.max_length = max(args.max_length, max(retained_lengths))
+context_limit = getattr(model.config, "max_position_embeddings", None)
+if context_limit is not None and args.max_length > context_limit:
+    raise ValueError(f"Required token budget {args.max_length} exceeds context limit {context_limit}")
+log(f"Scoring token budget: {args.max_length} (retained answers will not be truncated)")
+
 # Print prompt for the first example so we can visually verify
 _demo_pred, _, _demo_prompt, *_ = predict(ds[0])
 log("\n  Prompt demo (first example):")
@@ -223,6 +254,13 @@ results = {
     "dataset": "EXAMS Turkish (mhardalov/exams, crosslingual_tr)",
     "split": args.split,
     "n_examples": n_total,
+    "length_cutoff": args.length_cutoff,
+    "max_length": args.max_length,
+    "n_before_length_filter": n_before_length_filter,
+    "n_removed_long": n_before_length_filter - len(ds),
+    "retained_indices": retained_indices,
+    "length_definition": "max token count of prompt + choice label",
+
     "accuracy": round(acc, 4),
     "pred_distribution": dict(pred_counts),
     "method": (
@@ -235,7 +273,7 @@ results = {
 }
 
 suffix = "_exams_base_eval.json" if args.force_base else "_exams_eval.json"
-out_path = OUT / f"{model_slug}{suffix}"
+out_path = OUT / f"{model_slug}_lt{args.length_cutoff}{suffix}"
 with open(out_path, "w", encoding="utf-8") as f:
     json.dump(results, f, indent=2, ensure_ascii=False)
 
