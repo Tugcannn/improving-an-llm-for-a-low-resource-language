@@ -1,0 +1,50 @@
+{
+  "model": "/dss/dsshome1/08/ge62fim2/project/models/qwen3-1.7b-alternating-final",
+  "layer": 28,
+  "shared_whitening": false,
+  "k": null,
+  "shrinkage": 0.1,
+  "fit_on_test": false,
+  "fit_n": 2000,
+  "eps": 1e-08,
+  "tatoeba": {
+    "no_whitening": {
+      "correct_mean": 0.6413480639457703,
+      "correct_std": 0.08085766434669495,
+      "random_mean": 0.28604111075401306,
+      "random_std": 0.09802167862653732,
+      "margin": 0.3553069531917572,
+      "R@1": 0.744
+    },
+    "whitening": {
+      "correct_mean": -0.0004753289618324108,
+      "correct_std": 0.032665553263818294,
+      "random_mean": -0.0006036908185752768,
+      "random_std": 0.03196169744274255,
+      "margin": 0.000128361856742866,
+      "R@1": 0.002
+    }
+  },
+  "flores": {
+    "no_whitening": {
+      "correct_mean": 0.6380515098571777,
+      "correct_std": 0.09326529502868652,
+      "random_mean": 0.21084825694561005,
+      "random_std": 0.09014496207237244,
+      "margin": 0.4272032380104065,
+      "retrieval_acc": 0.900197628458498,
+      "fwd_acc": 0.866600790513834,
+      "bwd_acc": 0.9337944664031621
+    },
+    "whitening": {
+      "correct_mean": 0.0012902681084302429,
+      "correct_std": 0.03263386779371476,
+      "random_mean": -0.0005583534895116641,
+      "random_std": 0.032041163382292286,
+      "margin": 0.0018486215979419069,
+      "retrieval_acc": 0.001976284584980237,
+      "fwd_acc": 0.001976284584980237,
+      "bwd_acc": 0.001976284584980237
+    }
+  }
+}

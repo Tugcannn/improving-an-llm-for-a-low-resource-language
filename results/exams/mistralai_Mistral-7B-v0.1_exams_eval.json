@@ -1,0 +1,15 @@
+{
+  "model": "mistralai/Mistral-7B-v0.1",
+  "dataset": "EXAMS Turkish (mhardalov/exams, crosslingual_tr)",
+  "split": "validation",
+  "n_examples": 393,
+  "accuracy": 0.3053,
+  "pred_distribution": {
+    "A": 28,
+    "B": 22,
+    "C": 312,
+    "D": 29,
+    "E": 2
+  },
+  "method": "plain prompt + log-likelihood"
+}

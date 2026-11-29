@@ -1,0 +1,173 @@
+NLLB EN-TR parallel — hizalama örneklemesi (seed=42)
+etiket: benim değerlendirmem | senin_kontrolun sütununu sen doldur
+==========================================================================================
+
+
+########## TRAIN ##########
+
+[train#167621]  laser=1.081   benim_etiket=kismen   senin_kontrolun=____
+  EN: The documentary series, made by the team behind Blue Planet and Planet Earth, has been filmed over four years in 50 different countries.
+  TR: Mavi Gezegen (The Blue Planet) ve Dünya Gezegeni, dört yıl boyunca toplam 50 farklı ülkede çekildi.
+
+[train#29184]  laser=1.061   benim_etiket=evet   senin_kontrolun=____
+  EN: As part of the exercise, the Russian S-400 division and the Pantsir-S battery will be deployed on the territory of a Serbian air base and will be part of the joint Russian-Serbian mixed group of air defence forces.
+  TR: Tatbikatın bir parçası olarak, Rus S-400 ve Pantsir-S bataryası bir Sırp hava üssünde konuşlandırılacak ve ortak Rus-Sırp karma hava savunma güçleri grubunun bir parçası olacak.
+
+[train#6556]  laser=1.091   benim_etiket=kismen   senin_kontrolun=____
+  EN: Verse 1: forgiveness - there's the first word: 'Blessed is he whose transgression is forgiven'.
+  TR: İlk olarak ‘bağışlanma’ kelimesi gelir (Yani bağışlanmayı, havf ve reca arasında ümid etmek).
+
+[train#194393]  laser=1.067   benim_etiket=evet   senin_kontrolun=____
+  EN: Not every feminist is a lesbian.
+  TR: Her feminist lezbiyen değildir.
+
+[train#72097]  laser=1.124   benim_etiket=evet   senin_kontrolun=____
+  EN: So only she laughs, I have not laughed for ten years.
+  TR: Bu yüzden sadece o gülüyor, ben on yıldan beri gülmedim.
+
+[train#64196]  laser=1.097   benim_etiket=evet   senin_kontrolun=____
+  EN: * A300B4-200: 165 Metric Ton MTOW, first delivery to Hapag-Lloyd Flug in 1980
+  TR: * A300B4-200: 165 Metrik Ton MTOW, 1980 içinde Hapag-Lloyd Flug ilk teslimat
+
+[train#58513]  laser=1.060   benim_etiket=HAYIR   senin_kontrolun=____
+  EN: Take him alive to the Jemadar."
+  TR: Bise halkini yagmurla müjdeliyordular.»
+
+[train#36579]  laser=1.111   benim_etiket=evet   senin_kontrolun=____
+  EN: I distributed the remaining money to the poor people I know.
+  TR: Geriye kalan parayı da tanıdığım fakir fukaraya dağıttım.
+
+[train#193061]  laser=1.074   benim_etiket=evet   senin_kontrolun=____
+  EN: Resigned 2003, age 63, per canon 401.2, after accused by secretary of sexual misconduct.
+  TR: İstifa başına, 2003 yaş 63 canon 401.2 sonra cinsel tacizde bulunmakla sekreteri tarafından suçlanan.Özür diledi.
+
+[train#26868]  laser=1.066   benim_etiket=evet   senin_kontrolun=____
+  EN: “I told you,” Mason said.
+  TR: ‘’Sana söylemiştim,Mason.’’
+
+[train#177392]  laser=1.064   benim_etiket=evet   senin_kontrolun=____
+  EN: What blogs?
+  TR: Hangi blogları?
+
+[train#194161]  laser=1.067   benim_etiket=evet   senin_kontrolun=____
+  EN: Alaska's court system has four levels: the Alaska Supreme Court, the court of appeals, the superior courts and the district courts.
+  TR: : Alaska'nın yargı sistemi dört düzeyi vardır Alaska Yargıtay , Temyiz Alaska Mahkemesi , üstün mahkemeleri ve bölge mahkemeleri.
+
+[train#142964]  laser=1.068   benim_etiket=kismen   senin_kontrolun=____
+  EN: One Republic: All the right moves
+  TR: Fransızca adı: All the Right Moves
+
+[train#22790]  laser=1.064   benim_etiket=kismen   senin_kontrolun=____
+  EN: all graphics.
+  TR: Tüm Grafikerler.
+
+[train#154794]  laser=1.060   benim_etiket=evet   senin_kontrolun=____
+  EN: Company assets may only be used for legitimate Company business purposes.
+  TR: Şirketin malı sadece şirket amaçları için kullanılabilir.
+
+[train#110604]  laser=1.086   benim_etiket=evet   senin_kontrolun=____
+  EN: “We reserve the right to respond to anyone who is working on the internationalisation of the holy sites,” he said.
+  TR: Kutsal alanların uluslararasılaştırılması üzerinde çalışan herkese cevap verme hakkımızı saklı tutuyoruz" dedi.
+
+[train#8331]  laser=1.067   benim_etiket=evet   senin_kontrolun=____
+  EN: What we had in the past?
+  TR: Geçmişte neyimiz vardı?
+
+[train#7811]  laser=1.077   benim_etiket=kismen   senin_kontrolun=____
+  EN: Everything now starts over with a “new” shooter.
+  TR: Her şey yeni yeni “patlamaya” başlıyor henüz.
+
+[train#24561]  laser=1.126   benim_etiket=evet   senin_kontrolun=____
+  EN: Once again, for purely technical reasons it is not possible for most individuals or small groups to have much autonomy in industrial society.
+  TR: Yine, tamamıyla teknik nedenlerden ötürü, bireylerin çoğunun veya küçük grupların, endüstriyel toplumda fazla bağımsızlık sahibi olabilmeleri mümkün değildir.
+
+[train#57314]  laser=1.081   benim_etiket=evet   senin_kontrolun=____
+  EN: You always want to be that guy.
+  TR: Her zaman o erkek olmak istemişsindir sen de.
+
+
+########## VALIDATION ##########
+
+[validation#1309]  laser=1.076   benim_etiket=evet   senin_kontrolun=____
+  EN: I have been wanting to be an Actor for almost 3 years now.
+  TR: Bende son 3 senedir oyuncu olmak istiyorum.
+
+[validation#228]  laser=1.073   benim_etiket=HAYIR   senin_kontrolun=____
+  EN: He can save sinners.
+  TR: Günahkârlardan intikamını alandır.
+
+[validation#51]  laser=1.096   benim_etiket=evet   senin_kontrolun=____
+  EN: Anarchy is not a utopia, a "perfect" society.
+  TR: Anarşi bir ütopya, bir “mükemmel” toplum değildir.
+
+[validation#1518]  laser=1.061   benim_etiket=evet   senin_kontrolun=____
+  EN: He is also called the Guide.
+  TR: Ona da rehber diyoruz.
+
+[validation#563]  laser=1.061   benim_etiket=evet   senin_kontrolun=____
+  EN: What is Sponsorship Advertising?
+  TR: Sponsorlu Reklam nedir?
+
+[validation#501]  laser=1.119   benim_etiket=evet   senin_kontrolun=____
+  EN: Google and Bing follow one hyperlink after another and as a result doesn’t get everything you would want in the results.
+  TR: Google ve Bing birbiri ardına bir köprü izlemektedir ve sonuç olarak, sonuçlarda istediğiniz her şeyi almaz.
+
+[validation#457]  laser=1.075   benim_etiket=evet   senin_kontrolun=____
+  EN: What is the Music Festival?
+  TR: Müzik Festivali Nedir ?
+
+[validation#285]  laser=1.067   benim_etiket=evet   senin_kontrolun=____
+  EN: the North Carolina pastor Andrew Brunson.
+  TR: Bunlardan birisi Kuzey Carolina’lı papaz Andrew Brunson.
+
+[validation#1508]  laser=1.065   benim_etiket=kismen   senin_kontrolun=____
+  EN: You will fight him, I can see this, but I promise he will be worth the price you will pay.”
+  TR: İsteğini bana söyle, yerine getireyim, ama bir bedel ödeyeceksin güzel oğlan, bedel ödeyeceksin.”
+
+[validation#209]  laser=1.065   benim_etiket=evet   senin_kontrolun=____
+  EN: J.K. Rowling revealed that after Harry, Ron, and Hermione became household names following the Battle of Hogwarts, they were further immortalized on these iconic collectible cards.
+  TR: JK Rowling, Harry, Ron ve Hermione'nin Hogwarts Savaşı'ndan sonra hane isimleri olduktan sonra, bu ikonik tahsilat kartlarında daha fazla ölümsüzleştirildiğini ortaya çıkardılar.
+
+
+########## TEST ##########
+
+[test#1309]  laser=1.093   benim_etiket=evet   senin_kontrolun=____
+  EN: It is an archetype of a wise old man in the form of Mr. Coriander, who bash Bastian rather, but certainly with that passionate reader feel affinity.
+  TR: O, Bastian yerine baskın olan Bay Coriander biçimindeki bilge yaşlı bir adamın bir arketipidir, ama kesinlikle o tutkulu okuyucuyla müttefik hisseder.
+
+[test#228]  laser=1.067   benim_etiket=evet   senin_kontrolun=____
+  EN: It is possible to control stammering to a certain extent using therapy, however, this requires a regular therapy process.
+  TR: Kekemeliği terapiyle belirli bir düzeyde kontrol etmek mümkündür ancak bunun için düzenli bir terapi süreci gerekir.
+
+[test#51]  laser=1.065   benim_etiket=evet   senin_kontrolun=____
+  EN: Defeated the King of englands army.
+  TR: İngiliz ordusunu mağlup ettik.
+
+[test#1518]  laser=1.065   benim_etiket=evet   senin_kontrolun=____
+  EN: Australia is the only Commonwealth country that does not have a treaty with its Indigenous people.
+  TR: Avustralya, yerli halklarıyla anlaşmaya sahip olmayan tek Commonwealth ülkesi durumunda bulunuyor.
+
+[test#563]  laser=1.070   benim_etiket=evet   senin_kontrolun=____
+  EN: The word app was chosen as word of the year in 2010 by American Dialect Society.
+  TR: 'App' sözcüğü Amerikan Diyalekt Cemiyeti tarafından 2010 yılında 'Yılın Sözcüğü' seçildi.
+
+[test#501]  laser=1.066   benim_etiket=evet   senin_kontrolun=____
+  EN: And I am going to wear it everywhere.
+  TR: Onu her yerde giyeceğim.
+
+[test#457]  laser=1.074   benim_etiket=evet   senin_kontrolun=____
+  EN: Orgel sets out the features this RNA would need to possess, and the impossibility thereof, in an article titled “The Origin of Life on Earth,” in the October 1994 edition of American Scientist:
+  TR: Orgel, bu RNA'nın hangi özelliklere sahip olması gerektiğini ve bunun imkansızlığını, Scientific American dergisinin Ekim 1994 sayısındaki "The Origin of Life on the Earth" başlıklı makalede şöyle ifade eder:
+
+[test#285]  laser=1.084   benim_etiket=evet   senin_kontrolun=____
+  EN: For example, a communication robot could interact with a person document a life diary and help remind her of important occasions and relationships.
+  TR: Örneğin bir iletişim robotu, bir yaşam günlüğü kaydetmek ve önemli olayları ve ilişkileri hatırlatmasına yardımcı olmak için bir kişiyle etkileşime girebilir.
+
+[test#1508]  laser=1.086   benim_etiket=evet   senin_kontrolun=____
+  EN: This modern town is one of the best residential regions of Tabriz.
+  TR: Bu modern kent, Tebriz'in en iyi yerleşim bölgelerinden biridir .
+
+[test#209]  laser=1.119   benim_etiket=evet   senin_kontrolun=____
+  EN: Do you want to know more about the dieat and preparation before a colonoscopy?
+  TR: Kolonoskopi öncesi yapılan diyet ve hazırlık hakkında daha fazla şey bilmek istiyor musunuz?
+

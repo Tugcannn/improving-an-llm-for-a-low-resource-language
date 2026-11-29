@@ -1,0 +1,179 @@
+{
+  "model": "/dss/dsshome1/08/ge62fim2/project/models/qwen3-1.7b-parallel-alternating-l28",
+  "tasks": {
+    "retrieval": {
+      "dataset": "Tatoeba EN-TR",
+      "n_pairs": 1000,
+      "R@1": 0.361,
+      "sim_correct_mean": 0.6035,
+      "sim_random_mean": 0.4089,
+      "top_hubs": [
+        {
+          "tr_idx": 998,
+          "count": 64,
+          "text": "Ben çok yaptım."
+        },
+        {
+          "tr_idx": 604,
+          "count": 34,
+          "text": "Tom, Mary'nin aç olmadığını söyledi."
+        },
+        {
+          "tr_idx": 249,
+          "count": 32,
+          "text": "O, internette."
+        },
+        {
+          "tr_idx": 345,
+          "count": 20,
+          "text": "Tom şimdi ne yapıyor"
+        },
+        {
+          "tr_idx": 741,
+          "count": 19,
+          "text": "Tom onu gerçekten yapmayacak, değil mi?"
+        },
+        {
+          "tr_idx": 457,
+          "count": 18,
+          "text": "Ona idiot demeyin."
+        },
+        {
+          "tr_idx": 696,
+          "count": 17,
+          "text": "Tom, Mary'nin eğlenmediğini düşünüyor."
+        },
+        {
+          "tr_idx": 513,
+          "count": 16,
+          "text": "Beni seviyor musun, Tom?"
+        },
+        {
+          "tr_idx": 924,
+          "count": 16,
+          "text": "Tom'un Mary ile çıktığını bilmiyordum."
+        },
+        {
+          "tr_idx": 411,
+          "count": 14,
+          "text": "Babam beni arıyor. Gitmek zorundayım."
+        }
+      ]
+    },
+    "nli": {
+      "dataset": "XNLI Turkish",
+      "n_examples": 5010,
+      "accuracy": 0.4106,
+      "pred_distribution": {
+        "entailment": 2863,
+        "neutral": 0,
+        "contradiction": 2147
+      }
+    },
+    "perplexity_tr": {
+      "dataset": "wiki_clean_heldout",
+      "decontaminated": true,
+      "n_articles": 1000,
+      "max_length_tokens": 1024,
+      "char_limit_guard": 8000,
+      "perplexity": 16.85,
+      "ppl_min": 4.53,
+      "ppl_median": 27.44,
+      "ppl_max": 69.6,
+      "note": "NOT comparable to pre-decontamination runs (results/eval_pre_decontam/): different article pool and/or different token truncation."
+    },
+    "flores_xsim": {
+      "dataset": "FLORES-200 EN-TR devtest",
+      "n_pairs": 1012,
+      "xSIM++": 0.8691,
+      "xSIM++_fwd": 0.8518,
+      "xSIM++_bwd": 0.8864,
+      "top_hubs": [
+        {
+          "tr_idx": 73,
+          "count": 7,
+          "text": "Federal Hükümet, Tazmanya Devonport'taki Mersey hastanesinin fonunu devralmak için devreye girdiğinden beri, eyalet hükü"
+        },
+        {
+          "tr_idx": 854,
+          "count": 5,
+          "text": "Benzer sayılır ama genellikle alp tarzı kayak turu veya dağcılıktan biraz farklıdır. Bu sporlar dik arazide yapılır ve ç"
+        },
+        {
+          "tr_idx": 558,
+          "count": 4,
+          "text": "Vagon yolları sadece paralel tahta kalaslardan oluşsa da, onları çeken atların o günün biraz daha bozuk yollarına göre d"
+        },
+        {
+          "tr_idx": 495,
+          "count": 4,
+          "text": "Orta Çağ'ın sonlarına doğru Batı Avrupa kendi tarzını oluşturmaya başladı. Haçlı seferlerinin son bulmasıyla dönemin en "
+        },
+        {
+          "tr_idx": 687,
+          "count": 4,
+          "text": "Ayrıca bloglar, öğrencilerin yazımını geliştirmeye yardımcı olabilir. Öğrenciler blog deneyimlerine genellikle özensiz d"
+        },
+        {
+          "tr_idx": 934,
+          "count": 3,
+          "text": "Ancak, bu hiç ekonomik değil. Kabaca bir hesapla business class için normal ücretin dört katına kadar ve first class içi"
+        },
+        {
+          "tr_idx": 659,
+          "count": 3,
+          "text": "Bu tip yöneticiler çoğunluğun hoşuna gitmeyen kararlar vermede, disiplin tedbirleri almada, performans değerlendirmeleri"
+        },
+        {
+          "tr_idx": 415,
+          "count": 3,
+          "text": "Kongrenin vergilendirme yetkisi yoktu ve ulusal düzeyde yürütme veya yargı olmadığı için, tüm fiillerini uygulamaya sokm"
+        },
+        {
+          "tr_idx": 66,
+          "count": 3,
+          "text": "Orta sıra vurucuları, Sachin Tendulkar ve Rahul Dravid yüksek performans sergiledi ve birlikte yüz run yaptı."
+        },
+        {
+          "tr_idx": 92,
+          "count": 3,
+          "text": "Bu kuram, bir galaksinin çevresinde bulunan karanlık maddenin büyük bir kısmının galaksinin etrafında ışık halkasına ben"
+        }
+      ]
+    },
+    "nli_probe": {
+      "dataset": "XNLI Turkish",
+      "method": "linear probe [u,v,|u-v|,u*v] on masked-mean-pool embeddings",
+      "train_n": 40000,
+      "test_n": 5010,
+      "accuracy": 0.4982,
+      "macro_f1": 0.4958,
+      "pred_distribution": {
+        "entailment": 1366,
+        "neutral": 1842,
+        "contradiction": 1802
+      },
+      "confusion_matrix": [
+        [
+          670,
+          555,
+          445
+        ],
+        [
+          399,
+          870,
+          401
+        ],
+        [
+          297,
+          417,
+          956
+        ]
+      ],
+      "hyp_only_accuracy": 0.5194,
+      "hyp_only_macro_f1": 0.5167,
+      "reasoning_gain": -0.0212
+    }
+  },
+  "repr_layer": 28
+}

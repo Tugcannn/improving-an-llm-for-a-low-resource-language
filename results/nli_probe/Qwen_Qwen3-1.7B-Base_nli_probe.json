@@ -1,0 +1,31 @@
+{
+  "model": "Qwen/Qwen3-1.7B-Base",
+  "method": "linear-probe [u,v,|u-v|,u*v] on masked-mean-pool embeddings",
+  "layer": -1,
+  "train_n": 40000,
+  "test_n": 5010,
+  "accuracy": 0.496,
+  "macro_f1": 0.4956,
+  "pred_distribution": {
+    "entailment": 1588,
+    "neutral": 1658,
+    "contradiction": 1764
+  },
+  "confusion_matrix": [
+    [
+      790,
+      460,
+      420
+    ],
+    [
+      449,
+      786,
+      435
+    ],
+    [
+      349,
+      412,
+      909
+    ]
+  ]
+}

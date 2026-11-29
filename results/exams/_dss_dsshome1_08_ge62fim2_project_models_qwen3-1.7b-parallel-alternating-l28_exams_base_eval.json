@@ -1,0 +1,16 @@
+{
+  "model": "/dss/dsshome1/08/ge62fim2/project/models/qwen3-1.7b-parallel-alternating-l28",
+  "dataset": "EXAMS Turkish (mhardalov/exams, crosslingual_tr)",
+  "split": "validation",
+  "n_examples": 393,
+  "accuracy": 0.4097,
+  "pred_distribution": {
+    "A": 81,
+    "B": 67,
+    "C": 143,
+    "D": 68,
+    "E": 34
+  },
+  "method": "plain prompt + log-likelihood (forced base mode)",
+  "force_base": true
+}

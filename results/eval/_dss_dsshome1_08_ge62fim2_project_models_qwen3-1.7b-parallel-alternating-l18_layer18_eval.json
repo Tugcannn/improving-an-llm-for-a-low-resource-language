@@ -1,0 +1,179 @@
+{
+  "model": "/dss/dsshome1/08/ge62fim2/project/models/qwen3-1.7b-parallel-alternating-l18",
+  "tasks": {
+    "retrieval": {
+      "dataset": "Tatoeba EN-TR",
+      "n_pairs": 1000,
+      "R@1": 0.494,
+      "sim_correct_mean": 0.9185,
+      "sim_random_mean": 0.7713,
+      "top_hubs": [
+        {
+          "tr_idx": 604,
+          "count": 47,
+          "text": "Tom, Mary'nin aç olmadığını söyledi."
+        },
+        {
+          "tr_idx": 493,
+          "count": 25,
+          "text": "Anne bitkindi."
+        },
+        {
+          "tr_idx": 317,
+          "count": 16,
+          "text": "Tom her zaman onu yaptı."
+        },
+        {
+          "tr_idx": 345,
+          "count": 12,
+          "text": "Tom şimdi ne yapıyor"
+        },
+        {
+          "tr_idx": 661,
+          "count": 10,
+          "text": "Tom benden daha hızlı değil."
+        },
+        {
+          "tr_idx": 339,
+          "count": 10,
+          "text": "Tom'u ne zaman tanıdın?"
+        },
+        {
+          "tr_idx": 47,
+          "count": 9,
+          "text": "Tom hiç onu yapmaz."
+        },
+        {
+          "tr_idx": 841,
+          "count": 9,
+          "text": "Para istemedim."
+        },
+        {
+          "tr_idx": 964,
+          "count": 7,
+          "text": "Ev yanıyor!"
+        },
+        {
+          "tr_idx": 877,
+          "count": 7,
+          "text": "Tom işsiz olduğunu söyledi."
+        }
+      ]
+    },
+    "nli": {
+      "dataset": "XNLI Turkish",
+      "n_examples": 5010,
+      "accuracy": 0.3375,
+      "pred_distribution": {
+        "entailment": 4966,
+        "neutral": 5,
+        "contradiction": 39
+      }
+    },
+    "perplexity_tr": {
+      "dataset": "wiki_clean_heldout",
+      "decontaminated": true,
+      "n_articles": 1000,
+      "max_length_tokens": 1024,
+      "char_limit_guard": 8000,
+      "perplexity": 19.31,
+      "ppl_min": 4.55,
+      "ppl_median": 36.01,
+      "ppl_max": 80.86,
+      "note": "NOT comparable to pre-decontamination runs (results/eval_pre_decontam/): different article pool and/or different token truncation."
+    },
+    "flores_xsim": {
+      "dataset": "FLORES-200 EN-TR devtest",
+      "n_pairs": 1012,
+      "xSIM++": 0.9541,
+      "xSIM++_fwd": 0.9496,
+      "xSIM++_bwd": 0.9585,
+      "top_hubs": [
+        {
+          "tr_idx": 253,
+          "count": 4,
+          "text": "Valilik binasının dışında bir bomba patladı."
+        },
+        {
+          "tr_idx": 6,
+          "count": 2,
+          "text": "WiFi ile çalışan bir kapı zili yaptığını söyledi."
+        },
+        {
+          "tr_idx": 12,
+          "count": 2,
+          "text": "PALM deneyinde ZMapp kontrol grubunda kullanıldı. Yani bilim adamları bu numuneyi referans aldı ve diğer üç tedaviyi bu "
+        },
+        {
+          "tr_idx": 34,
+          "count": 2,
+          "text": "Valilik, yaralıların on dokuzunun polis olduğunu ifade etti."
+        },
+        {
+          "tr_idx": 66,
+          "count": 2,
+          "text": "Orta sıra vurucuları, Sachin Tendulkar ve Rahul Dravid yüksek performans sergiledi ve birlikte yüz run yaptı."
+        },
+        {
+          "tr_idx": 81,
+          "count": 2,
+          "text": "Ulusal Kasırga Merkezi (NHC), Jerry'nin bu noktada kara için herhangi bir tehdit teşkil etmediğini söylüyor."
+        },
+        {
+          "tr_idx": 109,
+          "count": 2,
+          "text": "Polisleri, 150 metre ileride bulunan siyah Oldsmobile Intrigue marka arabasına yönlendirdi."
+        },
+        {
+          "tr_idx": 111,
+          "count": 2,
+          "text": "Polis, cesedin yaklaşık bir gündür orada bulunduğunu söyledi."
+        },
+        {
+          "tr_idx": 281,
+          "count": 2,
+          "text": "Araba çarptığında evde üç kişi vardı, ancak hiçbiri zarar görmedi."
+        },
+        {
+          "tr_idx": 897,
+          "count": 2,
+          "text": "İnsanlar, ülkeye dönen yolculara karşı sabırlı ve anlayışlı olmaları gerektiğini öngöremeyebilir."
+        }
+      ]
+    },
+    "nli_probe": {
+      "dataset": "XNLI Turkish",
+      "method": "linear probe [u,v,|u-v|,u*v] on masked-mean-pool embeddings",
+      "train_n": 40000,
+      "test_n": 5010,
+      "accuracy": 0.5232,
+      "macro_f1": 0.5209,
+      "pred_distribution": {
+        "entailment": 1389,
+        "neutral": 1687,
+        "contradiction": 1934
+      },
+      "confusion_matrix": [
+        [
+          744,
+          474,
+          452
+        ],
+        [
+          367,
+          849,
+          454
+        ],
+        [
+          278,
+          364,
+          1028
+        ]
+      ],
+      "hyp_only_accuracy": 0.5403,
+      "hyp_only_macro_f1": 0.5389,
+      "reasoning_gain": -0.0172
+    }
+  },
+  "repr_layer": 18
+}

@@ -1,0 +1,16 @@
+{
+  "model": "Qwen/Qwen3-1.7B-Base",
+  "dataset": "EXAMS Turkish (mhardalov/exams, crosslingual_tr)",
+  "split": "validation",
+  "n_examples": 393,
+  "accuracy": 0.4707,
+  "pred_distribution": {
+    "A": 67,
+    "B": 65,
+    "C": 129,
+    "D": 119,
+    "E": 13
+  },
+  "method": "plain prompt + log-likelihood (forced base mode)",
+  "force_base": true
+}

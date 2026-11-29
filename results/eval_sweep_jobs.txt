@@ -1,0 +1,5 @@
+5712078	Qwen/Qwen3-1.7B-Base
+5712079	/dss/dsshome1/08/ge62fim2/project/models/qwen3-1.7b-tr-cpt
+5712080	/dss/dsshome1/08/ge62fim2/project/models/qwen3-1.7b-alternating-middle
+5712081	/dss/dsshome1/08/ge62fim2/project/models/qwen3-1.7b-alternating-final
+5712082	/dss/dsshome1/08/ge62fim2/project/models/qwen3-1.7b-alternating-18

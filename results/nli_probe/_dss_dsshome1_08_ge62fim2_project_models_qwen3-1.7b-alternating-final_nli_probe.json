@@ -1,0 +1,31 @@
+{
+  "model": "/dss/dsshome1/08/ge62fim2/project/models/qwen3-1.7b-alternating-final",
+  "method": "linear-probe [u,v,|u-v|,u*v] on masked-mean-pool embeddings",
+  "layer": -1,
+  "train_n": 40000,
+  "test_n": 5010,
+  "accuracy": 0.4988,
+  "macro_f1": 0.4968,
+  "pred_distribution": {
+    "entailment": 1340,
+    "neutral": 1947,
+    "contradiction": 1723
+  },
+  "confusion_matrix": [
+    [
+      676,
+      566,
+      428
+    ],
+    [
+      374,
+      912,
+      384
+    ],
+    [
+      290,
+      469,
+      911
+    ]
+  ]
+}

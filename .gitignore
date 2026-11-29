@@ -5,7 +5,12 @@
 # patterns would swallow all three.
 /data/
 /models/
-/results/
+
+# Qwen3-line results: the small summaries (layer profiles, eval JSON, the
+# decontamination record) are committed as the thesis's evidence. The cached
+# hidden-state dumps under head_eval/ are 378 MB and regenerable, so they are not.
+/results/head_eval/
+*.npz
 
 # Job logs, wherever they are written. Left unanchored deliberately: the scripts
 # create logs/ relative to wherever sbatch was run from, and no tracked directory
