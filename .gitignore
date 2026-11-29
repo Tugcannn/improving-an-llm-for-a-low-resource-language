@@ -1,7 +1,9 @@
 # Large data/model artifacts — kept out of git, tracked separately
-data/
-models/
-logs/
+# Anchored to repo root (leading slash): the vendored transformers library has
+# its own src/transformers/{data,models}/ subpackages that must NOT match.
+/data/
+/models/
+/logs/
 
 # results/ is intentionally NOT ignored: small JSON summaries, part of the thesis record
 
