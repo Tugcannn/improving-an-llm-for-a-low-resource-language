@@ -25,7 +25,7 @@ echo "Job started: $(date)"
 echo "Node:        $(hostname)"
 echo "Mem limit:   $(cat /sys/fs/cgroup/memory.max 2>/dev/null || echo n/a)"
 
-python /dss/dsshome1/08/ge62fim2/project/data/prepare_cosmos_lm.py \
+python /dss/dsshome1/08/ge62fim2/project/preliminary-qwen3/data_prep/prepare_cosmos_lm.py \
     --target_tokens 500000000 \
     --n_shards 12 \
     "$@"      # extra args (e.g. --pack --seq_len 1024 --name ...) forwarded from sbatch
