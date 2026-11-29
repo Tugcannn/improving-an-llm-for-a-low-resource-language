@@ -1,0 +1,28 @@
+{
+  "name": "qwen25-1.5b-saas-l21-margin0.10",
+  "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "adapter": "/dss/dsshome1/08/ge62fim2/mid-align/models/qwen25-1.5b-saas-l21-margin0.10",
+  "tasks": {
+    "xnli": {
+      "dataset": "xnli_tr",
+      "n_examples": 1500,
+      "accuracy": 0.3427,
+      "pred_distribution": {
+        "A": 1400,
+        "B": 97,
+        "C": 3
+      },
+      "accuracy_calibrated": 0.366,
+      "pred_distribution_calibrated": {
+        "A": 1089,
+        "B": 406,
+        "C": 5
+      },
+      "letter_prior_content_free": {
+        "A": -0.5275,
+        "B": -1.8192,
+        "C": -1.4859
+      }
+    }
+  }
+}

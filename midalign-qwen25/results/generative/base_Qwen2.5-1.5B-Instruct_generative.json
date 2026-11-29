@@ -1,0 +1,40 @@
+{
+  "name": "base_Qwen2.5-1.5B-Instruct",
+  "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "adapter": null,
+  "tasks": {
+    "perplexity": {
+      "dataset": "wiki_clean_heldout",
+      "n_articles": 1000,
+      "perplexity": 12.71,
+      "ppl_ci_95": [
+        12.32,
+        13.12
+      ],
+      "ppl_median": 13.53
+    },
+    "exams": {
+      "dataset": "mhardalov/exams crosslingual_tr (flat)",
+      "split": "validation",
+      "n_examples": 392,
+      "accuracy": 0.3622,
+      "pred_distribution": {
+        "B": 87,
+        "A": 132,
+        "D": 68,
+        "C": 88,
+        "E": 17
+      }
+    },
+    "xnli": {
+      "dataset": "xnli_tr",
+      "n_examples": 5010,
+      "accuracy": 0.5483,
+      "pred_distribution": {
+        "A": 1501,
+        "B": 3074,
+        "C": 435
+      }
+    }
+  }
+}

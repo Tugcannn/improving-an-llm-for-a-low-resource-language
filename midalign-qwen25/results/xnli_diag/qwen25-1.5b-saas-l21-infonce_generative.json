@@ -1,0 +1,28 @@
+{
+  "name": "qwen25-1.5b-saas-l21-infonce",
+  "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "adapter": "/dss/dsshome1/08/ge62fim2/mid-align/models/qwen25-1.5b-saas-l21-infonce",
+  "tasks": {
+    "xnli": {
+      "dataset": "xnli_tr",
+      "n_examples": 1500,
+      "accuracy": 0.356,
+      "pred_distribution": {
+        "A": 1406,
+        "B": 49,
+        "C": 45
+      },
+      "accuracy_calibrated": 0.4027,
+      "pred_distribution_calibrated": {
+        "B": 482,
+        "A": 780,
+        "C": 238
+      },
+      "letter_prior_content_free": {
+        "A": -0.5338,
+        "B": -1.7422,
+        "C": -1.6172
+      }
+    }
+  }
+}

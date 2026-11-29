@@ -1,0 +1,64 @@
+{
+  "name": "qwen25-1.5b-midalign-l14",
+  "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "adapter": "/dss/dsshome1/08/ge62fim2/mid-align/models/qwen25-1.5b-midalign-l14",
+  "tasks": {
+    "exams": {
+      "dataset": "mhardalov/exams crosslingual_tr (flat)",
+      "split": "validation",
+      "n_examples": 392,
+      "accuracy": 0.3087,
+      "pred_distribution": {
+        "D": 73,
+        "A": 88,
+        "B": 93,
+        "C": 28,
+        "E": 110
+      },
+      "accuracy_calibrated": 0.3291,
+      "pred_distribution_calibrated": {
+        "D": 93,
+        "A": 100,
+        "B": 89,
+        "C": 73,
+        "E": 37
+      },
+      "letter_prior_content_free": {
+        "ABCD": {
+          "A": -2.1181,
+          "B": -2.0556,
+          "C": -2.3681,
+          "D": -1.9514
+        },
+        "ABCDE": {
+          "A": -2.2097,
+          "B": -2.168,
+          "C": -2.8972,
+          "D": -2.5847,
+          "E": -1.6264
+        }
+      }
+    },
+    "xnli": {
+      "dataset": "xnli_tr",
+      "n_examples": 5010,
+      "accuracy": 0.4034,
+      "pred_distribution": {
+        "C": 868,
+        "B": 3676,
+        "A": 466
+      },
+      "accuracy_calibrated": 0.3699,
+      "pred_distribution_calibrated": {
+        "B": 2525,
+        "A": 2413,
+        "C": 72
+      },
+      "letter_prior_content_free": {
+        "A": -1.8008,
+        "B": -1.3633,
+        "C": -0.9467
+      }
+    }
+  }
+}

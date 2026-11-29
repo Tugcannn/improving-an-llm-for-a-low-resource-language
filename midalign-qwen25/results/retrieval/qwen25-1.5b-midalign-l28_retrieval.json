@@ -1,0 +1,33 @@
+{
+  "adapter": "qwen25-1.5b-midalign-l28",
+  "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "align_layer": 28,
+  "tasks": {
+    "tatoeba": {
+      "n_pairs": 1000,
+      "cosine": {
+        "R@1_fwd": 0.476,
+        "R@1_bwd": 0.403,
+        "R@1_avg": 0.4395
+      },
+      "margin": {
+        "R@1_fwd": 0.577,
+        "R@1_bwd": 0.559,
+        "R@1_avg": 0.568
+      }
+    },
+    "flores": {
+      "n_pairs": 1012,
+      "cosine": {
+        "R@1_fwd": 0.7312,
+        "R@1_bwd": 0.3943,
+        "R@1_avg": 0.5627
+      },
+      "xsim++": {
+        "R@1_fwd": 0.7846,
+        "R@1_bwd": 0.6769,
+        "R@1_avg": 0.7307
+      }
+    }
+  }
+}

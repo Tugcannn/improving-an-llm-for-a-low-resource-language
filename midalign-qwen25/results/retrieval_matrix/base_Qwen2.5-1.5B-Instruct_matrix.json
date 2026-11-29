@@ -1,0 +1,18 @@
+{
+  "name": "base_Qwen2.5-1.5B-Instruct",
+  "train_layer": null,
+  "measure": {
+    "14": {
+      "tatoeba_margin_R@1": 0.086,
+      "flores_xsim++_R@1": 0.1991
+    },
+    "21": {
+      "tatoeba_margin_R@1": 0.116,
+      "flores_xsim++_R@1": 0.3434
+    },
+    "28": {
+      "tatoeba_margin_R@1": 0.005,
+      "flores_xsim++_R@1": 0.0114
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "base_Qwen2.5-1.5B-Instruct",
+  "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "adapter": null,
+  "tasks": {
+    "xnli": {
+      "dataset": "xnli_tr",
+      "n_examples": 1500,
+      "accuracy": 0.5367,
+      "pred_distribution": {
+        "A": 488,
+        "B": 889,
+        "C": 123
+      },
+      "accuracy_calibrated": 0.6013,
+      "pred_distribution_calibrated": {
+        "A": 465,
+        "B": 616,
+        "C": 419
+      },
+      "letter_prior_content_free": {
+        "A": -2.0069,
+        "B": -1.8402,
+        "C": -4.7152
+      }
+    }
+  }
+}

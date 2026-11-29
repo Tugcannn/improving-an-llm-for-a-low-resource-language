@@ -1,0 +1,18 @@
+{
+  "name": "qwen25-1.5b-midalign-l14",
+  "train_layer": 14,
+  "measure": {
+    "14": {
+      "tatoeba_margin_R@1": 0.9135,
+      "flores_xsim++_R@1": 0.9896
+    },
+    "21": {
+      "tatoeba_margin_R@1": 0.8185,
+      "flores_xsim++_R@1": 0.9348
+    },
+    "28": {
+      "tatoeba_margin_R@1": 0.009,
+      "flores_xsim++_R@1": 0.0104
+    }
+  }
+}

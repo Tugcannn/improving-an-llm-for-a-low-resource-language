@@ -1,0 +1,74 @@
+{
+  "name": "qwen25-1.5b-saas-l21-infonce",
+  "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "adapter": "/dss/dsshome1/08/ge62fim2/mid-align/models/qwen25-1.5b-saas-l21-infonce",
+  "tasks": {
+    "perplexity": {
+      "dataset": "wiki_clean_heldout",
+      "n_articles": 1000,
+      "perplexity": 13.89,
+      "ppl_ci_95": [
+        13.48,
+        14.32
+      ],
+      "ppl_median": 14.85
+    },
+    "exams": {
+      "dataset": "mhardalov/exams crosslingual_tr (flat)",
+      "split": "validation",
+      "n_examples": 392,
+      "accuracy": 0.2959,
+      "pred_distribution": {
+        "C": 183,
+        "B": 140,
+        "A": 49,
+        "D": 17,
+        "E": 3
+      },
+      "accuracy_calibrated": 0.3189,
+      "pred_distribution_calibrated": {
+        "C": 133,
+        "B": 114,
+        "D": 109,
+        "A": 23,
+        "E": 13
+      },
+      "letter_prior_content_free": {
+        "ABCD": {
+          "A": -1.279,
+          "B": -1.4248,
+          "C": -1.2998,
+          "D": -2.4665
+        },
+        "ABCDE": {
+          "A": -1.1331,
+          "B": -1.5498,
+          "C": -1.7373,
+          "D": -2.7581,
+          "E": -2.2165
+        }
+      }
+    },
+    "xnli": {
+      "dataset": "xnli_tr",
+      "n_examples": 5010,
+      "accuracy": 0.3705,
+      "pred_distribution": {
+        "A": 4538,
+        "B": 175,
+        "C": 297
+      },
+      "accuracy_calibrated": 0.4044,
+      "pred_distribution_calibrated": {
+        "B": 1330,
+        "A": 2821,
+        "C": 859
+      },
+      "letter_prior_content_free": {
+        "A": -0.6565,
+        "B": -1.594,
+        "C": -1.469
+      }
+    }
+  }
+}

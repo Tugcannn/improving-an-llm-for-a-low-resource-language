@@ -1,0 +1,74 @@
+{
+  "name": "qwen25-1.5b-saas-l21-margin0.10-kl0.1",
+  "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "adapter": "/dss/dsshome1/08/ge62fim2/mid-align/models/qwen25-1.5b-saas-l21-margin0.10-kl0.1",
+  "tasks": {
+    "perplexity": {
+      "dataset": "wiki_clean_heldout",
+      "n_articles": 1000,
+      "perplexity": 12.87,
+      "ppl_ci_95": [
+        12.5,
+        13.27
+      ],
+      "ppl_median": 13.66
+    },
+    "exams": {
+      "dataset": "mhardalov/exams crosslingual_tr (flat)",
+      "split": "validation",
+      "n_examples": 392,
+      "accuracy": 0.3622,
+      "pred_distribution": {
+        "C": 80,
+        "A": 145,
+        "D": 92,
+        "B": 51,
+        "E": 24
+      },
+      "accuracy_calibrated": 0.3469,
+      "pred_distribution_calibrated": {
+        "C": 101,
+        "A": 22,
+        "D": 138,
+        "B": 105,
+        "E": 26
+      },
+      "letter_prior_content_free": {
+        "ABCD": {
+          "A": -0.6098,
+          "B": -2.9014,
+          "C": -2.3181,
+          "D": -2.2348
+        },
+        "ABCDE": {
+          "A": -0.676,
+          "B": -2.8427,
+          "C": -2.8843,
+          "D": -3.426,
+          "E": -2.1343
+        }
+      }
+    },
+    "xnli": {
+      "dataset": "xnli_tr",
+      "n_examples": 5010,
+      "accuracy": 0.3735,
+      "pred_distribution": {
+        "A": 4288,
+        "B": 509,
+        "C": 213
+      },
+      "accuracy_calibrated": 0.4148,
+      "pred_distribution_calibrated": {
+        "A": 3311,
+        "B": 1428,
+        "C": 271
+      },
+      "letter_prior_content_free": {
+        "A": -0.6229,
+        "B": -1.7479,
+        "C": -1.4562
+      }
+    }
+  }
+}
