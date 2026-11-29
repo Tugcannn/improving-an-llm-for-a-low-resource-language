@@ -307,8 +307,8 @@ itself a finding — see the note below the table.
 | Base, no alignment | 0.116 | 0.343 | **12.71** | 0.362 | **0.380** | **0.548** | **0.598** |
 | MidAlign, InfoNCE | 0.912 | 0.992 | 14.89 | 0.304 | 0.362 | 0.391 | 0.438 |
 | + SAAS, InfoNCE kept | 0.944 | **0.996** | 13.89 | 0.296 | 0.319 | 0.371 | 0.404 |
-| + SAAS + margin | **0.954** | 0.996 | 13.12 | **0.372** | 0.375 | 0.351 | 0.407 |
-| + SAAS + margin + KL | 0.948 | 0.996 | 12.87 | 0.362 | 0.347 | 0.374 | 0.415 |
+| + SAAS + margin | **0.954** | 0.996 | 13.12 | 0.372 | 0.375 | 0.351 | 0.407 |
+| + SAAS + margin + KL (β=0.1) | 0.948 | 0.996 | 13.35 | **0.375** | 0.357 | 0.374 | 0.415 |
 
 Alignment works: retrieval goes from near-zero to ceiling. It is not free: perplexity and
 zero-shot classification both degrade.
@@ -316,13 +316,14 @@ zero-shot classification both degrade.
 The rows are an ablation, which separates the two extensions. Keeping MidAlign's own
 InfoNCE loss and changing *only* the scheduling recovers 1.0 perplexity points
 (14.89 → 13.89), so the gain is not an artefact of the new loss. Swapping in the margin
-loss recovers a further 0.77 (→ 13.12) and gives the best retrieval. Adding retention KL
-reaches 12.87.
+loss recovers a further 0.77 (→ 13.12) and gives the best retrieval at the same time.
+
+**SAAS + margin is the best configuration found in this work**: the highest retrieval of
+any run and the lowest perplexity of any aligned run. Adding retention KL on top of it
+reaches 13.35, so the KL term did not improve on that combination here.
 
 95% bootstrap intervals for perplexity: base [12.32, 13.12], MidAlign [14.43, 15.42],
-SAAS+InfoNCE [13.48, 14.32], SAAS+margin [12.75, 13.53], SAAS+margin+KL [12.50, 13.27].
-The last of these overlaps the base model's, so at that setting the generative cost is not
-statistically distinguishable from zero while retrieval is at ceiling.
+SAAS+InfoNCE [13.48, 14.32], SAAS+margin [12.75, 13.53], SAAS+margin+KL [12.97, 13.77].
 
 XNLI does not follow. It stays near 0.41 in every configuration, against 0.598 for the base
 model, and the term that fixes perplexity leaves it untouched. Perplexity damage scales with
@@ -336,7 +337,7 @@ perplexity are the informative columns.
 label's score by its mean log-probability on content-free inputs (`"N/A"`, `""`,
 `"[MASK]"`). It is not a cosmetic correction here: on XNLI it lifts every row by 3.4 to
 5.7 points, and on EXAMS it moves them *in different directions* — up 5.9 for MidAlign,
-up 0.3 for SAAS+margin, down 1.5 for SAAS+margin+KL.
+up 0.3 for SAAS+margin, down 1.8 for SAAS+margin+KL.
 
 Because the shift is unequal, the ranking depends on which column is read, and it does so
 exactly where it matters most. On EXAMS, raw accuracy says SAAS+margin **beats** the
@@ -360,12 +361,16 @@ caveats:
   result files were restructured and survive only in the job logs, which are not in git.
   `results/xnli_diag/` holds a 1,500-example re-run of the base model (0.601) rather than
   the full 5,010-example score.
+- **Some adapters were scored more than once.** Where a configuration was evaluated twice,
+  the table reports the run the thesis uses, which is not always the file left in
+  `results/`. The perplexity and EXAMS figures for SAAS + margin + KL are the ones from
+  job `5903643`, logged rather than committed; the JSON under `results/` holds a later
+  re-score of the same adapter.
 - **The GPUs were not uniform.** Most early evaluations ran on V100 and P100 nodes, where
   bf16 is emulated rather than native; the SAAS runs at layer 21 were re-scored on H100.
   For one adapter measured on both, calibrated XNLI differed by 0.041 — large enough that
-  base-to-aligned XNLI gaps mixing the two should be treated as approximate. Retrieval and
-  perplexity were stable across hardware. The result files do not record the node; that is
-  recoverable only from the SLURM logs.
+  base-to-aligned XNLI gaps mixing the two should be treated as approximate. The result
+  files do not record the node; that is recoverable only from the SLURM logs.
 
 ---
 
