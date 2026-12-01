@@ -1,5 +1,5 @@
 # Align Where Meaning Lives
-### Layer Selection and Saturation-Aware Scheduling for English–Turkish Transfer in Decoder-Only LLMs
+### Layer Selection and Saturation-Aware Alignment Scheduling for English–Turkish Transfer in Decoder-Only LLMs
 
 MSc thesis code — improving an LLM for a low-resource language (Turkish).
 
